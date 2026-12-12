@@ -1,0 +1,52 @@
+package com.samuel.lojaPOO.controller;
+
+import com.samuel.lojaPOO.dtos.requests.inputs.produto.ProdutoInput;
+import com.samuel.lojaPOO.dtos.responses.successresponses.ApiResponse;
+import com.samuel.lojaPOO.dtos.responses.successresponses.produto.ProdutoResponse;
+import com.samuel.lojaPOO.model.produto.Produto;
+import com.samuel.lojaPOO.service.ProdutoService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/produto")
+public class ProdutoController {
+
+    private final ProdutoService produtoService;
+
+    public ProdutoController(ProdutoService produtoService) {
+        this.produtoService = produtoService;
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Produto> buscarProdutoPorID(@PathVariable UUID id) {
+        return ResponseEntity.ok(produtoService.buscarProdutoPorID(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Produto>> buscarProdutos() {
+        return ResponseEntity.ok(produtoService.bucarProdutos());
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<ProdutoResponse>> cadastrarProduto(
+            @RequestBody @Valid ProdutoInput input
+    ) {
+        ProdutoResponse produtoResponse = produtoService.adicionarProduto(input);
+
+        return ApiResponse.created(
+                "PRODUTO CRIADO COM SUCESSO",
+                produtoResponse
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse> excluirProduto(@PathVariable UUID id) {
+        produtoService.excluirProduto(id);
+        return ApiResponse.deletedOk();
+    }
+}

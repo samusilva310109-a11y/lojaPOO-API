@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16.3
+    container_name: lojaPOO
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - loja-network
+
+  pgadmin:
+    image: dpage/pgadmin4:8.9
+    container_name: pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${DEFAULT_PASSWORD}
+    ports:
+      - "127.0.0.1:15432:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    networks:
+      - loja-network
+volumes:
+  postgres_data:
+  pgadmin_data:
+    external: true
+    name: 76c05c72965b6ce588e33e95cdedeaba3fe1c47dfb788eead924923e7bcafd2e
+
+networks:
+  loja-network:
+    driver: bridge
