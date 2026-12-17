@@ -27,6 +27,7 @@ public class ProdutoRepositoryTest {
         produto.setDescricao("Teste Produto");
         produto.setValorUnitario(BigDecimal.valueOf(4500.90));
         produto.setQuantidadeEstoque(200);
+        produto.set
 
         Produto produtoSalvo = repository.save(produto);
         System.out.println("Produto salvo: " + produtoSalvo.toString());
