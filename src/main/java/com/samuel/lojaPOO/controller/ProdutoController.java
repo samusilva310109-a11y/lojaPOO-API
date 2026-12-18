@@ -44,8 +44,20 @@ public class ProdutoController {
         );
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProdutoResponse>> atualizarProduto(
+            @PathVariable
+            UUID id,
+            @RequestBody @Valid
+            ProdutoInput input
+    ) {
+        ProdutoResponse response = produtoService.atualizarProduto(id, input);
+
+        return ApiResponse.ok("SUCCESS_UPDATE", response);
+    }
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse> excluirProduto(@PathVariable UUID id) {
+    public ResponseEntity<ApiResponse<Void>> excluirProduto(@PathVariable UUID id) {
         produtoService.excluirProduto(id);
         return ApiResponse.deletedOk();
     }

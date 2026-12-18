@@ -46,6 +46,26 @@ public class ProdutoService {
         );
     }
 
+    public ProdutoResponse atualizarProduto(UUID id, ProdutoInput input) {
+        Produto produto = produtoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("PRODUTO NÃO ENCONTRADO"));
+
+        produto.setNome(input.nome());
+        produto.setValorUnitario(input.valorUnitario());
+        produto.setCodigo(input.codigo());
+        produto.setQuantidadeEstoque(input.quantidadeEstoque());
+        produto.setDescricao(input.descricao());
+
+        Produto produtoSalvo = produtoRepository.save(produto);
+
+        return new ProdutoResponse(
+                produto.getId(),
+                produto.getCodigo(),
+                produto.getNome(),
+                produto.getValorUnitario()
+        );
+    }
+
     public void excluirProduto(UUID id) {
         buscarProdutoPorID(id);
         produtoRepository.deleteById(id);

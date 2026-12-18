@@ -37,7 +37,7 @@ public record ApiResponse<T>(
         );
     }
 
-    public static ResponseEntity<ApiResponse> deletedOk() {
+    public static ResponseEntity<ApiResponse<Void>> deletedOk() {
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         200,
