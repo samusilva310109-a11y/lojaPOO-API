@@ -1,5 +1,6 @@
 package com.samuel.lojaPOO.model.produto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.samuel.lojaPOO.model.carrinho.ItemCarrinho;
 import com.samuel.lojaPOO.model.categoria.Categoria;
 import jakarta.persistence.*;
