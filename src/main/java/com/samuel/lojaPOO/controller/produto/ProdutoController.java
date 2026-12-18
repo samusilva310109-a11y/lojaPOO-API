@@ -1,4 +1,4 @@
-package com.samuel.lojaPOO.controller;
+package com.samuel.lojaPOO.controller.produto;
 
 import com.samuel.lojaPOO.dtos.requests.inputs.produto.ProdutoInput;
 import com.samuel.lojaPOO.dtos.responses.successresponses.ApiResponse;
@@ -39,7 +39,6 @@ public class ProdutoController {
         ProdutoResponse produtoResponse = produtoService.adicionarProduto(input);
 
         return ApiResponse.created(
-                "PRODUTO CRIADO COM SUCESSO",
                 produtoResponse
         );
     }
