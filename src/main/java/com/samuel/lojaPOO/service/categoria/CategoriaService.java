@@ -22,6 +22,11 @@ public class CategoriaService {
         this.categoriaMapper = categoriaMapper;
     }
 
+    public Categoria buscarEntidadeCategoriaPorID(UUID id) {
+        return categoriaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("CATEGORIA NÃO ENCONTRADA"));
+    }
+
     public CategoriaResponse cadastrarCategoria(CategoriaInput input) {
         Categoria categoria = categoriaMapper.maptToCategoria(input);
         Categoria categoriaSalva = categoriaRepository.save(categoria);
@@ -34,8 +39,7 @@ public class CategoriaService {
     }
 
     public CategoriaResponse buscarCategoriaPorID(UUID id) {
-        Categoria categoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("CATEGORIA NÃO ENCONTRADA"));
+        Categoria categoria = buscarEntidadeCategoriaPorID(id);
 
         return new CategoriaResponse(
                 categoria.getId(),

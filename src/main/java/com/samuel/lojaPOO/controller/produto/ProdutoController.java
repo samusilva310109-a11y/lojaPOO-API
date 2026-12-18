@@ -52,7 +52,7 @@ public class ProdutoController {
     ) {
         ProdutoResponse response = produtoService.atualizarProduto(id, input);
 
-        return ApiResponse.ok("SUCCESS_UPDATE", response);
+        return ApiResponse.ok(response);
     }
 
     @DeleteMapping("/{id}")

@@ -1,6 +1,7 @@
 package com.samuel.lojaPOO.model.produto;
 
 import com.samuel.lojaPOO.model.carrinho.ItemCarrinho;
+import com.samuel.lojaPOO.model.categoria.Categoria;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -33,4 +34,8 @@ public class Produto {
 
     @OneToOne(mappedBy = "produto", optional = true)
     private ItemCarrinho itemCarrinho;
+
+    @ManyToOne
+    @JoinColumn(name = "id_categoria")
+    private Categoria categoria;
 }

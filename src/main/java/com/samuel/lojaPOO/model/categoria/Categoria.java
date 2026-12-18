@@ -1,9 +1,12 @@
 package com.samuel.lojaPOO.model.categoria;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.samuel.lojaPOO.model.produto.Produto;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -21,4 +24,8 @@ public class Categoria {
 
     @Column(length = 5)
     private String sigla;
+
+    @OneToMany(mappedBy = "categoria")
+    @JsonIgnore
+    private List<Produto> produto;
 }

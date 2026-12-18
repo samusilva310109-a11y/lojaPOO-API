@@ -4,8 +4,10 @@ import com.samuel.lojaPOO.dtos.requests.inputs.produto.ProdutoInput;
 import com.samuel.lojaPOO.dtos.responses.exceptions.RecursoNaoEncontradoException;
 import com.samuel.lojaPOO.dtos.responses.successresponses.produto.ProdutoResponse;
 import com.samuel.lojaPOO.mappers.produto.ProdutoMapper;
+import com.samuel.lojaPOO.model.categoria.Categoria;
 import com.samuel.lojaPOO.model.produto.Produto;
 import com.samuel.lojaPOO.repository.ProdutoRepository;
+import com.samuel.lojaPOO.service.categoria.CategoriaService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,10 +17,12 @@ import java.util.UUID;
 public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
+    private final CategoriaService categoriaService;
     private final ProdutoMapper produtoMapper;
 
-    ProdutoService(ProdutoRepository produtoRepository, ProdutoMapper produtoMapper) {
+    ProdutoService(ProdutoRepository produtoRepository, CategoriaService categoriaService, ProdutoMapper produtoMapper) {
         this.produtoRepository = produtoRepository;
+        this.categoriaService = categoriaService;
         this.produtoMapper = produtoMapper;
     }
 
@@ -38,11 +42,14 @@ public class ProdutoService {
     }
 
     public ProdutoResponse adicionarProduto(ProdutoInput input) {
-        Produto produtoMapped = produtoMapper.mapToProduto(input);
+        Categoria categoria = categoriaService.buscarEntidadeCategoriaPorID(input.idCategoria());
+
+        Produto produtoMapped = produtoMapper.mapToProduto(input, categoria);
         Produto produtoSalvo = produtoRepository.save(produtoMapped);
 
         return new ProdutoResponse(
-                produtoSalvo.getId(), produtoSalvo.getCodigo(), produtoSalvo.getNome(), produtoSalvo.getValorUnitario()
+                produtoSalvo.getId(), produtoSalvo.getCodigo(),
+                produtoSalvo.getNome(), produtoSalvo.getValorUnitario(), produtoSalvo.getCategoria()
         );
     }
 
@@ -62,7 +69,8 @@ public class ProdutoService {
                 produto.getId(),
                 produto.getCodigo(),
                 produto.getNome(),
-                produto.getValorUnitario()
+                produto.getValorUnitario(),
+                produto.getCategoria()
         );
     }
 
