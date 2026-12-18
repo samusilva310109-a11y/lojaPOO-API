@@ -32,7 +32,8 @@ public class Produto {
     @Column(nullable = false)
     private String descricao;
 
-    @OneToOne(mappedBy = "produto", optional = true)
+    @OneToOne(mappedBy = "produto")
+    @JsonIgnore
     private ItemCarrinho itemCarrinho;
 
     @ManyToOne
