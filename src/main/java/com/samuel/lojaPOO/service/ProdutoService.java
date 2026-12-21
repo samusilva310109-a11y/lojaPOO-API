@@ -78,4 +78,21 @@ public class ProdutoService {
         buscarProdutoPorID(id);
         produtoRepository.deleteById(id);
     }
+
+    public List<ProdutoResponse> filtrarProdutosPorCategoria(String nomeCategoria) {
+        var produtos = produtoRepository.findAll();
+
+        var produtosFiltrados = produtos
+                .stream()
+                .filter(p ->
+                        p.getCategoria().getNome().equalsIgnoreCase(nomeCategoria)
+                )
+                .map(produtoMapper::mapToProdutoResponse)
+                .toList();
+
+        if (produtosFiltrados.isEmpty())
+            throw new RecursoNaoEncontradoException("PRODUTOS DESSA CATEGORIA NÃO ECONTRADOS");
+
+        return produtosFiltrados;
+    }
 }

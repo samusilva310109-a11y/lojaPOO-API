@@ -1,6 +1,7 @@
 package com.samuel.lojaPOO.mappers.produto;
 
 import com.samuel.lojaPOO.dtos.requests.inputs.produto.ProdutoInput;
+import com.samuel.lojaPOO.dtos.responses.successresponses.produto.ProdutoResponse;
 import com.samuel.lojaPOO.model.categoria.Categoria;
 import com.samuel.lojaPOO.model.produto.Produto;
 import org.springframework.stereotype.Component;
@@ -21,5 +22,15 @@ public class ProdutoMapper {
         System.out.println("função mappedToProduto = " + produto.toString());
 
         return produto;
+    }
+
+    public ProdutoResponse mapToProdutoResponse(Produto produto){
+        return new ProdutoResponse(
+              produto.getId(),
+              produto.getCodigo(),
+              produto.getNome(),
+              produto.getValorUnitario(),
+              produto.getCategoria()
+        );
     }
 }

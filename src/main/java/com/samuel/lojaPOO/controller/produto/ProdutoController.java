@@ -60,4 +60,12 @@ public class ProdutoController {
         produtoService.excluirProduto(id);
         return ApiResponse.deletedOk();
     }
+
+    @GetMapping(params = "categoria")
+    public ResponseEntity<ApiResponse<List<ProdutoResponse>>> filtrarProdutosPorCategoria(
+            @RequestParam(value = "categoria") String nomeCategoria
+    ) {
+        var responseList = produtoService.filtrarProdutosPorCategoria(nomeCategoria);
+        return ApiResponse.ok(responseList);
+    }
 }
