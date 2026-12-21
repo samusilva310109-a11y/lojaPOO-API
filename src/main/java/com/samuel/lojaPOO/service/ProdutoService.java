@@ -4,7 +4,6 @@ import com.samuel.lojaPOO.dtos.requests.inputs.produto.ProdutoInput;
 import com.samuel.lojaPOO.dtos.responses.exceptions.RecursoNaoEncontradoException;
 import com.samuel.lojaPOO.dtos.responses.successresponses.produto.ProdutoResponse;
 import com.samuel.lojaPOO.mappers.produto.ProdutoMapper;
-import com.samuel.lojaPOO.model.categoria.Categoria;
 import com.samuel.lojaPOO.model.produto.Produto;
 import com.samuel.lojaPOO.repository.ProdutoRepository;
 import com.samuel.lojaPOO.service.categoria.CategoriaService;
@@ -26,13 +25,19 @@ public class ProdutoService {
         this.produtoMapper = produtoMapper;
     }
 
-    public Produto buscarProdutoPorID(UUID id) {
-        return produtoRepository.findById(id)
+    public ProdutoResponse buscarProdutoPorID(UUID id) {
+        var produtos = produtoRepository
+                .findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("PRODUTO NÃO ENCONTRADO"));
+
+        return produtoMapper.mapToProdutoResponse(produtos);
     }
 
-    public List<Produto> bucarProdutos() {
-        List<Produto> produtos = produtoRepository.findAll();
+    public List<ProdutoResponse> bucarProdutos() {
+        var produtos = produtoRepository.findAll()
+                .stream()
+                .map(produtoMapper::mapToProdutoResponse)
+                .toList();
 
         if (produtos.isEmpty()) {
             throw new RecursoNaoEncontradoException("NENHUM PRODUTO CADASTRADO");
@@ -42,10 +47,10 @@ public class ProdutoService {
     }
 
     public ProdutoResponse adicionarProduto(ProdutoInput input) {
-        Categoria categoria = categoriaService.buscarEntidadeCategoriaPorID(input.idCategoria());
+        var categoria = categoriaService.buscarEntidadeCategoriaPorID(input.idCategoria());
 
-        Produto produtoMapped = produtoMapper.mapToProduto(input, categoria);
-        Produto produtoSalvo = produtoRepository.save(produtoMapped);
+        var produtoMapped = produtoMapper.mapToProduto(input, categoria);
+        var produtoSalvo = produtoRepository.save(produtoMapped);
 
         return new ProdutoResponse(
                 produtoSalvo.getId(), produtoSalvo.getCodigo(),

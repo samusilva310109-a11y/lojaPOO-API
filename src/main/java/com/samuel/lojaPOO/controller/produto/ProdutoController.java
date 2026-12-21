@@ -3,7 +3,6 @@ package com.samuel.lojaPOO.controller.produto;
 import com.samuel.lojaPOO.dtos.requests.inputs.produto.ProdutoInput;
 import com.samuel.lojaPOO.dtos.responses.successresponses.ApiResponse;
 import com.samuel.lojaPOO.dtos.responses.successresponses.produto.ProdutoResponse;
-import com.samuel.lojaPOO.model.produto.Produto;
 import com.samuel.lojaPOO.service.ProdutoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -23,12 +22,12 @@ public class ProdutoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Produto> buscarProdutoPorID(@PathVariable UUID id) {
+    public ResponseEntity<ProdutoResponse> buscarProdutoPorID(@PathVariable UUID id) {
         return ResponseEntity.ok(produtoService.buscarProdutoPorID(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<Produto>> buscarProdutos() {
+    public ResponseEntity<List<ProdutoResponse>> buscarProdutos() {
         return ResponseEntity.ok(produtoService.bucarProdutos());
     }
 
