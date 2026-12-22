@@ -1,0 +1,351 @@
+openapi: 3.0.3
+info:
+  title: LojaPOO API
+  description: API REST para gerenciamento de produtos e categorias da LojaPOO.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081
+    description: Servidor local
+tags:
+  - name: Produtos
+    description: Operações de cadastro e consulta de produtos
+  - name: Categorias
+    description: Operações de cadastro e consulta de categorias
+paths:
+  /produto:
+    get:
+      tags: [ Produtos ]
+      summary: Listar produtos
+      description: Retorna todos os produtos cadastrados.
+      responses:
+        '200':
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProdutoResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    post:
+      tags: [ Produtos ]
+      summary: Cadastrar produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdutoInput'
+      responses:
+        '201':
+          description: Produto cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProdutoApiResponse'
+        '404':
+          description: Categoria informada não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundError'
+    parameters:
+      - name: categoria
+        in: query
+        required: false
+        description: Nome da categoria para filtrar produtos (ignorando maiúsculas/minúsculas).
+        schema:
+          type: string
+    x-query-parameter-behavior: Quando categoria é informado, a resposta é um ApiResponse contendo uma lista de produtos.
+  /produto/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [ Produtos ]
+      summary: Buscar produto por ID
+      responses:
+        '200':
+          description: Produto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProdutoResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [ Produtos ]
+      summary: Atualizar produto
+      description: Atualiza os campos do produto. O serviço atual não altera a categoria associada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdutoInput'
+      responses:
+        '200':
+          description: Produto atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProdutoApiResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    delete:
+      tags: [ Produtos ]
+      summary: Excluir produto
+      responses:
+        '200':
+          description: Produto excluído
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseSemDados'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+  /produto?categoria={categoria}:
+    get:
+      tags: [ Produtos ]
+      summary: Filtrar produtos por categoria
+      description: Use o parâmetro de consulta categoria no endpoint /produto.
+      parameters:
+        - name: categoria
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Produtos da categoria
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProdutoListaApiResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+  /categoria:
+    get:
+      tags: [ Categorias ]
+      summary: Listar categorias
+      responses:
+        '200':
+          description: Lista de categorias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaListaApiResponse'
+    post:
+      tags: [ Categorias ]
+      summary: Cadastrar categoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaInput'
+      responses:
+        '201':
+          description: Categoria cadastrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaApiResponse'
+  /categoria/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [ Categorias ]
+      summary: Buscar categoria por ID
+      responses:
+        '200':
+          description: Categoria encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaApiResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [ Categorias ]
+      summary: Atualizar categoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaInput'
+      responses:
+        '200':
+          description: Categoria atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaApiResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    delete:
+      tags: [ Categorias ]
+      summary: Excluir categoria
+      responses:
+        '200':
+          description: Categoria excluída
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseSemDados'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Identificador UUID do recurso
+      schema:
+        type: string
+        format: uuid
+  responses:
+    NotFoundError:
+      description: Recurso não encontrado ou erro de negócio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundError'
+  schemas:
+    ProdutoInput:
+      type: object
+      required: [ nome, codigo, quantidadeEstoque, descricao, idCategoria ]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          description: Nome não pode ser vazio.
+        valorUnitario:
+          type: number
+          format: bigdecimal
+          minimum: 0
+          description: Valor unitário, quando informado, deve ser zero ou positivo.
+        codigo:
+          type: string
+          minLength: 1
+        quantidadeEstoque:
+          type: integer
+          format: int32
+          exclusiveMinimum: 0
+        descricao:
+          type: string
+          minLength: 1
+        idCategoria:
+          type: string
+          format: uuid
+    CategoriaInput:
+      type: object
+      required: [ nome, sigla ]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 25
+        sigla:
+          type: string
+          minLength: 1
+          maxLength: 5
+    ProdutoResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nome:
+          type: string
+        preco:
+          type: number
+          format: bigdecimal
+        categoria:
+          $ref: '#/components/schemas/Categoria'
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        sigla:
+          type: string
+    CategoriaResponse:
+      $ref: '#/components/schemas/Categoria'
+    ApiResponseBase:
+      type: object
+      required: [ developerName, status, mensagem, data, dados ]
+      properties:
+        developerName:
+          type: string
+          example: Samuel Santos
+        status:
+          type: integer
+          example: 200
+        mensagem:
+          type: string
+          example: SUCCESS
+        data:
+          type: string
+          format: date-time
+        dados: { }
+    ProdutoApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            dados:
+              $ref: '#/components/schemas/ProdutoResponse'
+    ProdutoListaApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            dados:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProdutoResponse'
+    CategoriaApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            dados:
+              $ref: '#/components/schemas/CategoriaResponse'
+    CategoriaListaApiResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            dados:
+              type: array
+              items:
+                $ref: '#/components/schemas/CategoriaResponse'
+    ApiResponseSemDados:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            dados:
+              type: object
+              nullable: true
+              example: null
+    NotFoundError:
+      type: object
+      required: [ status, mensagem, data ]
+      properties:
+        status:
+          type: integer
+          example: 404
+        mensagem:
+          type: string
+        data:
+          type: string
+          format: date-time

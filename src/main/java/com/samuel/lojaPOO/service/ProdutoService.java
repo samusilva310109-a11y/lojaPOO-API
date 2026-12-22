@@ -71,11 +71,11 @@ public class ProdutoService {
         Produto produtoSalvo = produtoRepository.save(produto);
 
         return new ProdutoResponse(
-                produto.getId(),
-                produto.getCodigo(),
-                produto.getNome(),
-                produto.getValorUnitario(),
-                produto.getCategoria()
+                produtoSalvo.getId(),
+                produtoSalvo.getCodigo(),
+                produtoSalvo.getNome(),
+                produtoSalvo.getValorUnitario(),
+                produtoSalvo.getCategoria()
         );
     }
 
