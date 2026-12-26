@@ -8,6 +8,7 @@ import com.samuel.lojaPOO.model.produto.Produto;
 import com.samuel.lojaPOO.repository.ProdutoRepository;
 import com.samuel.lojaPOO.service.categoria.CategoriaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -58,24 +59,28 @@ public class ProdutoService {
         );
     }
 
+    @Transactional
     public ProdutoResponse atualizarProduto(UUID id, ProdutoInput input) {
         Produto produto = produtoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("PRODUTO NÃO ENCONTRADO"));
+
+        var categoria = categoriaService
+                .buscarEntidadeCategoriaPorID(input.idCategoria());
 
         produto.setNome(input.nome());
         produto.setValorUnitario(input.valorUnitario());
         produto.setCodigo(input.codigo());
         produto.setQuantidadeEstoque(input.quantidadeEstoque());
         produto.setDescricao(input.descricao());
+        produto.setCategoria(categoria);
 
-        Produto produtoSalvo = produtoRepository.save(produto);
 
         return new ProdutoResponse(
-                produtoSalvo.getId(),
-                produtoSalvo.getCodigo(),
-                produtoSalvo.getNome(),
-                produtoSalvo.getValorUnitario(),
-                produtoSalvo.getCategoria()
+                produto.getId(),
+                produto.getCodigo(),
+                produto.getNome(),
+                produto.getValorUnitario(),
+                produto.getCategoria()
         );
     }
 
